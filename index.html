@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your Pick Beauty | Premium Modern Skincare</title>
+    
+    <!-- Fonts: Playfair Display (Serif) & Inter (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            nude: '#FAFAF8',
+                            blush: '#F3EAE5',
+                            sand: '#E6DEC9',
+                            taupe: '#948D88',
+                            dark: '#1C1B1A',
+                            darkbg: '#111111'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif']
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Overrides */
+        body {
+            background-color: #FAFAF8;
+            color: #1C1B1A;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        .dark body {
+            background-color: #111111;
+            color: #FAFAF8;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E6DEC9;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #333;
+        }
+
+        /* Utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .glass {
+            background: rgba(28, 27, 26, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scroll Animations */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Toast */
+        #toast {
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-brand-dark bg-brand-nude selection:bg-brand-sand selection:text-brand-dark">
+
+    <!-- 1. ANNOUNCEMENT BAR -->
+    <div class="hidden bg-brand-dark text-white text-xs font-medium uppercase tracking-widest py-2 overflow-hidden relative z-50">
+        <div class="flex whitespace-nowrap animate-marquee">
+            <span class="mx-4">Free shipping on all orders over $50</span>
+            <span class="mx-4">|</span>
+            <span class="mx-4">Complimentary samples with every purchase</span>
+            <span class="mx-4">|</span>
+            <span class="mx-4">Cruelty-free & Vegan</span>
+            <span class="mx-4">|</span>
+            <span class="mx-4">Free shipping on all orders over $50</span>
+            <span class="mx-4">|</span>
+            <span class="mx-4">Complimentary samples with every purchase</span>
+            <span class="mx-4">|</span>
+            <span class="mx-4">Cruelty-free & Vegan</span>
+            <span class="mx-4">|</span>
+            <span class="mx-4">Free shipping on all orders over $50</span>
+        </div>
+    </div>
+
+    <!-- 2. STICKY TRANSPARENT NAVBAR -->
+    <header id="navbar" class="fixed w-full top-0 z-40 transition-all duration-300 bg-transparent py-6 border-b border-transparent">
+        <!-- Re-adjust top position because of announcement bar -->
+        <div class="container mx-auto px-6 md:px-12 flex justify-between items-center">
+            
+            <!-- Mobile Menu Button -->
+            <button class="lg:hidden text-2xl" onclick="toggleMobileMenu()">
+                <i class="ph ph-list"></i>
+            </button>
+
+            <!-- Navigation Links (Left) -->
+            <nav class="hidden lg:flex space-x-8 text-sm font-medium tracking-wide">
+                <a href="#" class="hover:text-brand-taupe transition-colors relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[1px] after:bg-current hover:after:w-full after:transition-all">Home</a>
+                <a href="#shop" class="hover:text-brand-taupe transition-colors relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[1px] after:bg-current hover:after:w-full after:transition-all">Shop</a>
+                <a href="#collections" class="hover:text-brand-taupe transition-colors relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[1px] after:bg-current hover:after:w-full after:transition-all">Collections</a>
+                <a href="#ingredients" class="hover:text-brand-taupe transition-colors relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[1px] after:bg-current hover:after:w-full after:transition-all">Ingredients</a>
+            </nav>
+
+            <!-- Logo (Center) -->
+            <a href="#" class="absolute left-1/2 -translate-x-1/2 text-2xl md:text-3xl font-serif font-bold tracking-widest uppercase">
+                FYP
+            </a>
+
+            <!-- Icons (Right) -->
+            <div class="flex items-center space-x-6 text-xl">
+                <button class="hidden md:block hover:text-brand-taupe transition-colors" aria-label="Search"><i class="ph ph-magnifying-glass"></i></button>
+                <button onclick="toggleDarkMode()" class="hover:text-brand-taupe transition-colors" aria-label="Toggle Dark Mode"><i class="ph ph-moon" id="dark-icon"></i></button>
+                <button class="hidden md:block hover:text-brand-taupe transition-colors relative" aria-label="Wishlist">
+                    <i class="ph ph-heart"></i>
+                </button>
+                <button class="hover:text-brand-taupe transition-colors relative group" aria-label="Cart" onclick="showToast('Opened Cart Drawer')">
+                    <i class="ph ph-shopping-bag"></i>
+                    <span class="absolute -top-1 -right-2 bg-brand-sand text-brand-dark text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 bg-brand-nude dark:bg-brand-darkbg z-50 transform -translate-x-full transition-transform duration-500 ease-in-out lg:hidden flex flex-col pt-20 px-8 pb-8">
+            <button class="absolute top-6 right-6 text-3xl" onclick="toggleMobileMenu()">
+                <i class="ph ph-x"></i>
+            </button>
+            <nav class="flex flex-col space-y-6 text-2xl font-serif mt-10">
+                <a href="#" onclick="toggleMobileMenu()" class="hover:text-brand-taupe">Home</a>
+                <a href="#shop" onclick="toggleMobileMenu()" class="hover:text-brand-taupe">Shop</a>
+                <a href="#collections" onclick="toggleMobileMenu()" class="hover:text-brand-taupe">Collections</a>
+                <a href="#ingredients" onclick="toggleMobileMenu()" class="hover:text-brand-taupe">Ingredients</a>
+                <a href="#story" onclick="toggleMobileMenu()" class="hover:text-brand-taupe">Our Story</a>
+                <a href="#journal" onclick="toggleMobileMenu()" class="hidden hover:text-brand-taupe">Journal</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 3. FULLSCREEN HERO SECTION -->
+    <section class="relative min-h-screen flex items-center pt-24 overflow-hidden">
+        <!-- Abstract gradient background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-brand-nude via-brand-blush/30 to-brand-sand/40 dark:from-brand-darkbg dark:via-[#2a2421] dark:to-brand-darkbg z-0"></div>
+        
+        <!-- Glowing blob -->
+        <div class="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-white/40 dark:bg-brand-taupe/10 rounded-full blur-[100px] mix-blend-overlay z-0 animate-float-delayed"></div>
+
+        <div class="container mx-auto px-6 md:px-12 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[80vh]">
+            
+            <!-- Hero Text -->
+            <div class="max-w-xl pt-10 lg:pt-0 reveal-up">
+                <div class="inline-block px-3 py-1 mb-6 border border-brand-taupe/30 rounded-full text-xs tracking-widest uppercase text-brand-taupe font-medium backdrop-blur-sm">
+                    New Collection
+                </div>
+                <h1 class="text-5xl md:text-7xl font-serif leading-[1.1] mb-6">
+                    Reveal Your <br>
+                    <span class="italic text-brand-taupe">Natural Glow</span>
+                </h1>
+                <p class="text-lg md:text-xl text-brand-dark/70 dark:text-brand-nude/70 mb-10 font-light max-w-md">
+                    Luxury skincare crafted with clean ingredients for radiant, timeless beauty. Elevate your daily ritual.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#shop" class="px-8 py-4 bg-brand-dark text-white dark:bg-white dark:text-brand-dark rounded-full hover:bg-brand-taupe dark:hover:bg-brand-sand transition-all duration-300 text-sm font-medium tracking-wide uppercase">
+                        Shop Now
+                    </a>
+                    <a href="#story" class="px-8 py-4 bg-transparent border border-brand-dark text-brand-dark dark:border-white dark:text-white rounded-full hover:bg-brand-dark hover:text-white dark:hover:bg-white dark:hover:text-brand-dark transition-all duration-300 text-sm font-medium tracking-wide uppercase">
+                        Discover
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hero Images -->
+            <div class="relative h-[60vh] lg:h-[80vh] w-full reveal-up delay-200">
+                <!-- Main Model Image -->
+                <div class="absolute inset-0 rounded-[2rem] overflow-hidden shadow-2xl">
+                    <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" alt="Skincare Model" class="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-1000">
+                </div>
+                
+                <!-- Floating Product Glass Card -->
+                <div class="absolute -bottom-10 -left-10 lg:-left-20 glass p-4 rounded-2xl shadow-xl w-64 animate-float hidden md:flex items-center space-x-4">
+                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0">
+                        <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" alt="Serum" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider mb-1">Radiance Serum</p>
+                        <div class="flex text-yellow-500 text-sm">
+                            <i class="ph-fill ph-star"></i>
+                            <i class="ph-fill ph-star"></i>
+                            <i class="ph-fill ph-star"></i>
+                            <i class="ph-fill ph-star"></i>
+                            <i class="ph-fill ph-star"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. TRUST BAR -->
+    <section class="py-12 border-y border-brand-taupe/20 bg-white/30 dark:bg-brand-darkbg/50 backdrop-blur-sm">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 text-center divide-x divide-brand-taupe/20">
+                <div class="flex flex-col items-center justify-center reveal-up">
+                    <i class="ph ph-users text-3xl mb-2 text-brand-taupe"></i>
+                    <span class="text-xs uppercase tracking-widest font-medium">50K+ Happy Customers</span>
+                </div>
+                <div class="flex flex-col items-center justify-center reveal-up delay-100">
+                    <i class="ph ph-drop text-3xl mb-2 text-brand-taupe"></i>
+                    <span class="text-xs uppercase tracking-widest font-medium">Dermatologically Tested</span>
+                </div>
+                <div class="flex flex-col items-center justify-center reveal-up delay-200">
+                    <i class="ph ph-paw-print text-3xl mb-2 text-brand-taupe"></i>
+                    <span class="text-xs uppercase tracking-widest font-medium">Cruelty Free</span>
+                </div>
+                <div class="flex flex-col items-center justify-center reveal-up delay-300">
+                    <i class="ph ph-leaf text-3xl mb-2 text-brand-taupe"></i>
+                    <span class="text-xs uppercase tracking-widest font-medium">Vegan Ingredients</span>
+                </div>
+                <div class="flex flex-col items-center justify-center col-span-2 md:col-span-1 reveal-up delay-[400ms]">
+                    <i class="ph ph-globe-hemisphere-west text-3xl mb-2 text-brand-taupe"></i>
+                    <span class="text-xs uppercase tracking-widest font-medium">Worldwide Shipping</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. FEATURED COLLECTIONS -->
+    <section id="collections" class="py-24">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="text-center mb-16 reveal-up">
+                <h2 class="text-3xl md:text-5xl font-serif mb-4">Curated Collections</h2>
+                <p class="text-brand-taupe max-w-lg mx-auto font-light">Discover regimens tailored to bring out your skin's maximum potential.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Collection 1 -->
+                <a href="#" class="group relative h-[500px] rounded-2xl overflow-hidden reveal-up">
+                    <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Cleansers">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 right-8 text-white">
+                        <h3 class="text-2xl font-serif mb-2">The Cleansers</h3>
+                        <div class="flex items-center text-sm font-medium tracking-widest uppercase opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                            Shop Now <i class="ph ph-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- Collection 2 -->
+                <a href="#" class="group relative h-[500px] rounded-2xl overflow-hidden md:-translate-y-8 reveal-up delay-100">
+                    <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Serums">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 right-8 text-white">
+                        <h3 class="text-2xl font-serif mb-2">Potent Serums</h3>
+                        <div class="flex items-center text-sm font-medium tracking-widest uppercase opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                            Shop Now <i class="ph ph-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Collection 3 -->
+                <a href="#" class="group relative h-[500px] rounded-2xl overflow-hidden reveal-up delay-200">
+                    <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Moisturizers">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 right-8 text-white">
+                        <h3 class="text-2xl font-serif mb-2">Deep Hydration</h3>
+                        <div class="flex items-center text-sm font-medium tracking-widest uppercase opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                            Shop Now <i class="ph ph-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. BEST SELLER PRODUCTS -->
+    <section id="shop" class="py-24 bg-white dark:bg-[#151515]">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="flex justify-between items-end mb-16 reveal-up">
+                <div>
+                    <h2 class="text-3xl md:text-5xl font-serif mb-4">Best Sellers</h2>
+                    <p class="text-brand-taupe font-light">Cult-favorite formulas loved by everyone.</p>
+                </div>
+                <a href="#" class="hidden md:inline-block border-b border-brand-dark dark:border-white pb-1 text-sm tracking-widest uppercase font-medium hover:text-brand-taupe transition-colors">View All</a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Product Card Template (Repeated 8 times with variation) -->
+                <script>
+                    const products = [
+                        { name: "Radiance C Serum", price: "$68", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "Bestseller" },
+                        { name: "Peptide Moisturizer", price: "$54", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "New" },
+                        { name: "Gentle Oat Cleanser", price: "$32", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "" },
+                        { name: "Mineral Sunscreen SPF 50", price: "$42", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "Limited" },
+                        { name: "Overnight Repair Mask", price: "$75", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "" },
+                        { name: "Rosewater Toner", price: "$28", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "" },
+                        { name: "Eye Depuffing Gel", price: "$48", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "Bestseller" },
+                        { name: "Exfoliating Liquid", price: "$38", img1: "https://cdn.bangjeje.dev/logo%20cdn.svg", img2: "https://cdn.bangjeje.dev/logo%20cdn.svg", badge: "" }
+                    ];
+
+                    products.forEach((p, index) => {
+                        let delay = (index % 4) * 100;
+                        document.write(`
+                            <div class="group cursor-pointer reveal-up" style="transition-delay: ${delay}ms;">
+                                <div class="relative bg-brand-blush/20 dark:bg-brand-dark rounded-2xl aspect-[4/5] overflow-hidden mb-4">
+                                    ${p.badge ? `<span class="absolute top-4 left-4 z-20 bg-white text-brand-dark text-[10px] font-bold uppercase tracking-widest py-1 px-3 rounded-full">${p.badge}</span>` : ''}
+                                    
+                                    <!-- Wishlist Button -->
+                                    <button class="absolute top-4 right-4 z-20 w-8 h-8 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-brand-dark opacity-0 group-hover:opacity-100 transition-opacity hover:bg-brand-sand" onclick="event.stopPropagation(); showToast('Added to Wishlist')">
+                                        <i class="ph ph-heart"></i>
+                                    </button>
+
+                                    <!-- Image Swap -->
+                                    <img src="${p.img1}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-100 group-hover:opacity-0" alt="${p.name}">
+                                    <img src="${p.img2}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 group-hover:opacity-100 transform group-hover:scale-105" alt="${p.name} Alt">
+                                    
+                                    <!-- Quick Add -->
+                                    <div class="absolute bottom-4 left-4 right-4 z-20 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+                                        <button onclick="event.stopPropagation(); showToast('Added to Cart')" class="w-full py-3 bg-brand-dark text-white dark:bg-white dark:text-brand-dark text-sm font-medium tracking-wider uppercase rounded-xl hover:bg-brand-taupe transition-colors shadow-lg">
+                                            Quick Add
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="flex justify-center text-brand-taupe text-xs mb-1">
+                                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                                    </div>
+                                    <h4 class="font-serif text-lg mb-1">${p.name}</h4>
+                                    <p class="text-sm text-brand-taupe">${p.price}</p>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+            
+            <div class="mt-12 text-center md:hidden">
+                <a href="#" class="inline-block border border-brand-dark py-3 px-8 rounded-full text-sm tracking-widest uppercase font-medium">View All Products</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. BRAND STORY SECTION -->
+    <section id="story" class="py-24 overflow-hidden">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="relative reveal-up">
+                    <div class="aspect-[3/4] rounded-[2rem] overflow-hidden">
+                        <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" alt="Brand Philosophy" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-1000">
+                    </div>
+                    <div class="absolute -bottom-8 -right-8 w-48 h-48 bg-brand-sand rounded-full -z-10 animate-float"></div>
+                </div>
+                
+                <div class="reveal-up delay-200">
+                    <span class="text-brand-taupe text-sm font-medium tracking-widest uppercase mb-4 block">Our Philosophy</span>
+                    <h2 class="text-4xl md:text-5xl font-serif mb-8 leading-tight">Beyond surface level beauty.</h2>
+                    <p class="text-brand-dark/70 dark:text-brand-nude/70 text-lg mb-6 font-light leading-relaxed">
+                        We believe that skincare is self-care. Find Your Pick Beauty was born from the desire to create a minimalist routine that doesn't compromise on efficacy. We source the finest active ingredients and combine them with soothing botanicals.
+                    </p>
+                    <p class="text-brand-dark/70 dark:text-brand-nude/70 text-lg mb-10 font-light leading-relaxed">
+                        No harsh chemicals. No false promises. Just clean, conscious chemistry designed to protect your skin barrier and boost your confidence.
+                    </p>
+                    <ul class="space-y-4 mb-10">
+                        <li class="flex items-center text-sm font-medium"><i class="ph ph-check-circle text-xl mr-3 text-brand-taupe"></i> Clinically proven formulations</li>
+                        <li class="flex items-center text-sm font-medium"><i class="ph ph-check-circle text-xl mr-3 text-brand-taupe"></i> Sustainably sourced packaging</li>
+                        <li class="flex items-center text-sm font-medium"><i class="ph ph-check-circle text-xl mr-3 text-brand-taupe"></i> Transparency in every ingredient</li>
+                    </ul>
+                    <a href="#" class="inline-flex items-center text-sm font-medium tracking-widest uppercase border-b border-brand-dark dark:border-white pb-1 hover:text-brand-taupe transition-colors">
+                        Discover Our Story <i class="ph ph-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. BEFORE & AFTER SECTION -->
+    <section class="py-24 bg-brand-blush/30 dark:bg-[#1a1614]">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-5xl font-serif mb-4 reveal-up">Real Results</h2>
+            <p class="text-brand-taupe mb-16 font-light reveal-up delay-100">See the transformation after 4 weeks of the Radiance Routine.</p>
+
+            <div class="relative w-full max-w-4xl mx-auto aspect-[4/3] md:aspect-[16/9] rounded-2xl overflow-hidden shadow-2xl reveal-up delay-200" id="ba-container">
+                <!-- After Image (Bottom) -->
+                <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="absolute inset-0 w-full h-full object-cover" alt="After Skincare" style="filter: brightness(1.1) contrast(1.05);">
+                
+                <!-- Before Image (Top, Clipped) -->
+                <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="absolute inset-0 w-full h-full object-cover grayscale-[30%] opacity-80" alt="Before Skincare" id="before-img" style="clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);">
+                
+                <!-- Overlay Labels -->
+                <div class="absolute top-6 left-6 bg-black/50 backdrop-blur text-white text-xs px-3 py-1 rounded uppercase tracking-wider font-medium">Before</div>
+                <div class="absolute top-6 right-6 bg-black/50 backdrop-blur text-white text-xs px-3 py-1 rounded uppercase tracking-wider font-medium">After</div>
+
+                <!-- Slider Input -->
+                <input type="range" min="0" max="100" value="50" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20" id="ba-slider" oninput="updateSlider(this.value)">
+                
+                <!-- Custom Slider Handle Line -->
+                <div id="slider-line" class="absolute top-0 bottom-0 w-1 bg-white left-1/2 pointer-events-none shadow-[0_0_10px_rgba(0,0,0,0.3)] z-10">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-xl text-brand-dark">
+                        <i class="ph ph-caret-left"></i>
+                        <i class="ph ph-caret-right"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-10 max-w-2xl mx-auto reveal-up delay-300">
+                <p class="text-xl italic font-serif">"I've struggled with dullness for years. The Find Your Pick Beauty routine brought back a glow I thought I'd lost forever."</p>
+                <p class="text-sm font-medium uppercase tracking-widest mt-4 text-brand-taupe">— Sarah M., Verified Buyer</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. INGREDIENTS SECTION -->
+    <section id="ingredients" class="py-24 relative overflow-hidden">
+        <!-- Abstract Bg -->
+        <div class="absolute inset-0 bg-brand-nude dark:bg-brand-darkbg -z-20"></div>
+        <div class="absolute -left-40 top-20 w-96 h-96 bg-brand-sand/50 rounded-full blur-[100px] -z-10"></div>
+        <div class="absolute -right-20 bottom-20 w-80 h-80 bg-brand-blush/60 rounded-full blur-[80px] -z-10"></div>
+
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="text-center mb-16 reveal-up">
+                <h2 class="text-3xl md:text-5xl font-serif mb-4">Conscious Chemistry</h2>
+                <p class="text-brand-taupe max-w-xl mx-auto font-light">Hero ingredients backed by science, delivered in their most potent and stable forms.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Ing 1 -->
+                <div class="glass rounded-2xl p-8 hover:-translate-y-2 transition-transform duration-300 reveal-up">
+                    <div class="w-12 h-12 bg-white/50 dark:bg-black/20 rounded-full flex items-center justify-center mb-6 text-2xl text-brand-taupe">
+                        <i class="ph ph-drop"></i>
+                    </div>
+                    <h3 class="text-xl font-serif mb-3">Hyaluronic Acid</h3>
+                    <p class="text-sm text-brand-dark/70 dark:text-brand-nude/70 leading-relaxed">Multi-molecular weight hydration that penetrates deep to plump and smooth fine lines.</p>
+                </div>
+                
+                <!-- Ing 2 -->
+                <div class="glass rounded-2xl p-8 hover:-translate-y-2 transition-transform duration-300 reveal-up delay-100">
+                    <div class="w-12 h-12 bg-white/50 dark:bg-black/20 rounded-full flex items-center justify-center mb-6 text-2xl text-brand-taupe">
+                        <i class="ph ph-sparkle"></i>
+                    </div>
+                    <h3 class="text-xl font-serif mb-3">Niacinamide</h3>
+                    <p class="text-sm text-brand-dark/70 dark:text-brand-nude/70 leading-relaxed">Vitamin B3 works to visibly minimize enlarged pores, tighten pores, and improve uneven tone.</p>
+                </div>
+
+                <!-- Ing 3 -->
+                <div class="glass rounded-2xl p-8 hover:-translate-y-2 transition-transform duration-300 reveal-up delay-200">
+                    <div class="w-12 h-12 bg-white/50 dark:bg-black/20 rounded-full flex items-center justify-center mb-6 text-2xl text-brand-taupe">
+                        <i class="ph ph-orange-slice"></i>
+                    </div>
+                    <h3 class="text-xl font-serif mb-3">Vitamin C</h3>
+                    <p class="text-sm text-brand-dark/70 dark:text-brand-nude/70 leading-relaxed">A powerful antioxidant that brightens tone and helps guard against environmental damage.</p>
+                </div>
+
+                <!-- Ing 4 -->
+                <div class="glass rounded-2xl p-8 hover:-translate-y-2 transition-transform duration-300 reveal-up delay-300">
+                    <div class="w-12 h-12 bg-white/50 dark:bg-black/20 rounded-full flex items-center justify-center mb-6 text-2xl text-brand-taupe">
+                        <i class="ph ph-shield-check"></i>
+                    </div>
+                    <h3 class="text-xl font-serif mb-3">Ceramides</h3>
+                    <p class="text-sm text-brand-dark/70 dark:text-brand-nude/70 leading-relaxed">Essential lipids that fortify the skin barrier and help retain critical moisture.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. TESTIMONIAL SECTION -->
+    <section class="py-24 bg-white dark:bg-[#151515]">
+        <div class="container mx-auto px-6 overflow-hidden">
+            <h2 class="text-center text-3xl md:text-4xl font-serif mb-16 reveal-up">Words of Love</h2>
+            
+            <div class="flex space-x-6 overflow-x-auto pb-8 snap-x scrollbar-hide reveal-up delay-200" style="scrollbar-width: none;">
+                <!-- Review 1 -->
+                <div class="min-w-[300px] md:min-w-[400px] bg-brand-nude dark:bg-brand-darkbg p-8 rounded-2xl snap-center shrink-0">
+                    <div class="flex text-brand-taupe mb-4 text-sm">
+                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                    </div>
+                    <p class="text-lg mb-6 leading-relaxed">"Honestly the best moisturizer I have ever used. My skin drinks it up and stays plump all day. The texture is divine."</p>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-brand-sand rounded-full flex items-center justify-center text-brand-dark font-serif font-bold">E</div>
+                        <div class="ml-3">
+                            <p class="text-sm font-bold">Elena R.</p>
+                            <p class="text-xs text-brand-taupe flex items-center"><i class="ph-fill ph-seal-check mr-1"></i> Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="min-w-[300px] md:min-w-[400px] bg-brand-nude dark:bg-brand-darkbg p-8 rounded-2xl snap-center shrink-0">
+                    <div class="flex text-brand-taupe mb-4 text-sm">
+                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                    </div>
+                    <p class="text-lg mb-6 leading-relaxed">"The Vitamin C serum faded my dark spots in just 3 weeks. It doesn't smell weird like others and absorbs instantly."</p>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-brand-sand rounded-full flex items-center justify-center text-brand-dark font-serif font-bold">M</div>
+                        <div class="ml-3">
+                            <p class="text-sm font-bold">Michelle T.</p>
+                            <p class="text-xs text-brand-taupe flex items-center"><i class="ph-fill ph-seal-check mr-1"></i> Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="min-w-[300px] md:min-w-[400px] bg-brand-nude dark:bg-brand-darkbg p-8 rounded-2xl snap-center shrink-0">
+                    <div class="flex text-brand-taupe mb-4 text-sm">
+                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                    </div>
+                    <p class="text-lg mb-6 leading-relaxed">"A truly luxurious experience. The packaging is gorgeous, but the formulas inside are what keep me coming back."</p>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-brand-sand rounded-full flex items-center justify-center text-brand-dark font-serif font-bold">A</div>
+                        <div class="ml-3">
+                            <p class="text-sm font-bold">Anna K.</p>
+                            <p class="text-xs text-brand-taupe flex items-center"><i class="ph-fill ph-seal-check mr-1"></i> Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. PROMOTIONAL BANNER SECTION -->
+    <section class="py-12 px-6">
+        <div class="container mx-auto rounded-[2rem] overflow-hidden relative h-[500px] flex items-center justify-center reveal-up">
+            <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="absolute inset-0 w-full h-full object-cover" alt="Campaign Banner">
+            <div class="absolute inset-0 bg-black/40"></div>
+            
+            <div class="relative z-10 text-center text-white max-w-2xl px-6">
+                <span class="text-sm uppercase tracking-[0.3em] mb-4 block font-medium">Summer Essentials</span>
+                <h2 class="text-4xl md:text-6xl font-serif mb-6">Glow everywhere you go.</h2>
+                <p class="mb-8 font-light text-lg">Curated travel sets to maintain your radiance on the move. Limited edition.</p>
+                <button class="px-10 py-4 bg-white text-brand-dark rounded-full text-sm font-bold tracking-widest uppercase hover:bg-brand-sand transition-colors">
+                    Shop The Set
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 12. BLOG / BEAUTY JOURNAL -->
+    <section id="journal" class="hidden py-24">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="flex justify-between items-end mb-12 reveal-up">
+                <h2 class="text-3xl md:text-4xl font-serif">The Journal</h2>
+                <a href="#" class="hidden md:block border-b border-brand-dark dark:border-white pb-1 text-sm tracking-widest uppercase font-medium">Read All Articles</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Article 1 -->
+                <article class="group cursor-pointer reveal-up">
+                    <div class="overflow-hidden rounded-2xl mb-6 aspect-[4/3]">
+                        <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" alt="Spa Day">
+                    </div>
+                    <div class="flex items-center text-xs text-brand-taupe uppercase tracking-widest mb-3">
+                        <span>Skincare Routine</span>
+                        <span class="mx-2">•</span>
+                        <span>5 Min Read</span>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-3 group-hover:text-brand-taupe transition-colors">How to build a minimalist routine that works</h3>
+                    <p class="text-brand-dark/70 dark:text-brand-nude/70 text-sm line-clamp-2">Overcomplicating your skincare can do more harm than good. Here is our guide to paring back while maximizing results.</p>
+                </article>
+
+                <!-- Article 2 -->
+                <article class="group cursor-pointer reveal-up delay-100">
+                    <div class="overflow-hidden rounded-2xl mb-6 aspect-[4/3]">
+                        <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" alt="Ingredients">
+                    </div>
+                    <div class="flex items-center text-xs text-brand-taupe uppercase tracking-widest mb-3">
+                        <span>Ingredient Spotlight</span>
+                        <span class="mx-2">•</span>
+                        <span>3 Min Read</span>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-3 group-hover:text-brand-taupe transition-colors">The truth about Niacinamide</h3>
+                    <p class="text-brand-dark/70 dark:text-brand-nude/70 text-sm line-clamp-2">It's in everything lately, but what does it actually do? We break down the science behind this wonder ingredient.</p>
+                </article>
+
+                <!-- Article 3 -->
+                <article class="group cursor-pointer reveal-up delay-200">
+                    <div class="overflow-hidden rounded-2xl mb-6 aspect-[4/3]">
+                        <img src="https://cdn.bangjeje.dev/logo%20cdn.svg" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" alt="Relaxation">
+                    </div>
+                    <div class="flex items-center text-xs text-brand-taupe uppercase tracking-widest mb-3">
+                        <span>Wellness</span>
+                        <span class="mx-2">•</span>
+                        <span>4 Min Read</span>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-3 group-hover:text-brand-taupe transition-colors">Stress and your skin: The connection</h3>
+                    <p class="text-brand-dark/70 dark:text-brand-nude/70 text-sm line-clamp-2">How inner peace reflects on your outer glow. Managing stress is just as important as your nightly serum.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 13. NEWSLETTER SECTION -->
+    <section class="py-24 bg-brand-blush/40 dark:bg-[#1a1817]">
+        <div class="container mx-auto px-6 text-center max-w-3xl reveal-up">
+            <h2 class="text-3xl md:text-5xl font-serif mb-6">Join the Inner Circle</h2>
+            <p class="text-brand-dark/70 dark:text-brand-nude/70 mb-10">Subscribe to receive exclusive access to new launches, skincare tips, and 10% off your first order.</p>
+            
+            <form onsubmit="event.preventDefault(); showToast('Subscribed Successfully!');" class="flex flex-col sm:flex-row gap-4 justify-center">
+                <input type="email" placeholder="Enter your email address" required
+                    class="px-6 py-4 rounded-full bg-white dark:bg-brand-darkbg border border-transparent focus:border-brand-taupe outline-none w-full sm:w-96 text-sm">
+                <button type="submit" class="px-8 py-4 bg-brand-dark text-white dark:bg-white dark:text-brand-dark rounded-full text-sm font-bold tracking-widest uppercase hover:bg-brand-taupe transition-colors whitespace-nowrap">
+                    Subscribe
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 14. FOOTER -->
+    <footer class="bg-brand-dark dark:bg-black text-brand-nude pt-20 pb-10">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+                
+                <div class="lg:col-span-2">
+                    <a href="#" class="mb-6 block text-3xl font-serif font-bold tracking-widest uppercase text-brand-nude">
+                        FYP
+                    </a>
+                    <p class="text-brand-nude/60 text-sm mb-8 max-w-sm">
+                        Elevating your daily skincare ritual with clean, potent, and beautifully formulated products.
+                    </p>
+                    <div class="flex space-x-4 text-xl text-brand-nude/80">
+                        <a href="#" class="hover:text-white transition-colors"><i class="ph-fill ph-instagram-logo"></i></a>
+                        <a href="#" class="hover:text-white transition-colors"><i class="ph-fill ph-tiktok-logo"></i></a>
+                        <a href="#" class="hover:text-white transition-colors"><i class="ph-fill ph-pinterest-logo"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest text-xs mb-6 text-brand-taupe">Shop</h4>
+                    <ul class="space-y-4 text-sm text-brand-nude/80">
+                        <li><a href="#" class="hover:text-white transition-colors">All Products</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Best Sellers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Sets & Bundles</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Gift Cards</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest text-xs mb-6 text-brand-taupe">About</h4>
+                    <ul class="space-y-4 text-sm text-brand-nude/80">
+                        <li><a href="#" class="hover:text-white transition-colors">Our Story</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Ingredients Glossary</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Sustainability</a></li>
+                        <li class="hidden"><a href="#" class="hover:text-white transition-colors">The Journal</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest text-xs mb-6 text-brand-taupe">Support</h4>
+                    <ul class="space-y-4 text-sm text-brand-nude/80">
+                        <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Shipping & Returns</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Track Order</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="border-t border-brand-nude/20 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-brand-nude/50">
+                <p>&copy; 2026 Find Your Pick Beauty. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-white">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Chat Button -->
+    <button class="fixed bottom-6 right-6 w-14 h-14 bg-brand-dark text-white dark:bg-white dark:text-brand-dark rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform z-50 group" onclick="showToast('Live chat is currently offline.')">
+        <i class="ph-fill ph-chat-circle-dots text-2xl group-hover:hidden"></i>
+        <i class="ph ph-envelope-simple text-2xl hidden group-hover:block"></i>
+    </button>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-24 right-6 bg-brand-dark text-white dark:bg-white dark:text-brand-dark px-6 py-3 rounded-lg shadow-xl z-50 flex items-center space-x-3 text-sm font-medium">
+        <i class="ph-fill ph-check-circle text-green-400 dark:text-green-600 text-lg"></i>
+        <span id="toast-msg">Action successful</span>
+    </div>
+
+    <script>
+        // --- 1. Mobile Menu Toggle ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('-translate-x-full')) {
+                menu.classList.remove('-translate-x-full');
+            } else {
+                menu.classList.add('-translate-x-full');
+            }
+        }
+
+        // --- 2. Sticky Navbar Effect ---
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white/90', 'dark:bg-brand-darkbg/90', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+                navbar.classList.remove('bg-transparent', 'py-6');
+            } else {
+                navbar.classList.remove('bg-white/90', 'dark:bg-brand-darkbg/90', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+                navbar.classList.add('bg-transparent', 'py-6');
+            }
+        });
+
+        // --- 3. Dark Mode Toggle ---
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('dark-icon');
+            if (document.documentElement.classList.contains('dark')) {
+                icon.classList.replace('ph-moon', 'ph-sun');
+            } else {
+                icon.classList.replace('ph-sun', 'ph-moon');
+            }
+        }
+
+        // --- 4. Custom Toast Notification (replaces alert) ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- 5. Scroll Reveal Animation (Intersection Observer) ---
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Run once
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // --- 6. Before/After Slider Logic ---
+        function updateSlider(val) {
+            const beforeImg = document.getElementById('before-img');
+            const sliderLine = document.getElementById('slider-line');
+            beforeImg.style.clipPath = `polygon(0 0, ${val}% 0, ${val}% 100%, 0 100%)`;
+            sliderLine.style.left = `${val}%`;
+        }
+
+        // Initialize things on load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check system preference for dark mode
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                // Uncomment line below to auto-enable dark mode based on OS
+                // toggleDarkMode(); 
+            }
+        });
+    </script>
+</body>
+</html>
